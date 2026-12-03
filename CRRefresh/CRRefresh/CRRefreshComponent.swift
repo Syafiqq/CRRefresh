@@ -95,7 +95,9 @@ open class CRRefreshComponent: UIView {
             // 记录UIScrollView最开始的contentInset
             scrollViewInsets = newSuperview.contentInset
             DispatchQueue.main.async { [weak self, newSuperview] in
-                guard let weakSelf = self else { return }
+                // Skip if removed or moved before this block ran: removeObserver() has already
+                // passed, so registering now would leave the scroll view with a dangling observer.
+                guard let weakSelf = self, weakSelf.superview === newSuperview else { return }
                 weakSelf.addObserver(newSuperview)
             }
         }
